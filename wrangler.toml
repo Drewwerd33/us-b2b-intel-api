@@ -1,0 +1,13 @@
+name = "us-b2b-intel-api"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+
+[vars]
+SEC_USER_AGENT = "USB2BIntelAPI/1.0 (contact@usb2bintel.dev)"
+AUTH_ENABLED = "false"
+X402_ENABLED = "false"
+X402_NETWORK = "base"
+X402_ASSET = "USDC"
+X402_PRICE_USD = "0.005"
+X402_PAY_TO = ""
+RATE_LIMIT_RPM = "60"

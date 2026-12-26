@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.drewwerd33/us-b2b-intel",
+  "title": "US Corporate & Gov Intel MCP",
+  "description": "SEC Form D, 8-K, 13F, USASpending federal awards, and Greenhouse/Lever/Ashby jobs for AI agents.",
+  "version": "1.0.0",
+  "websiteUrl": "https://us-b2b-intel-api.usb2bintel.workers.dev/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://us-b2b-intel-api.usb2bintel.workers.dev/mcp"
+    }
+  ]
+}
