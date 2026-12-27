@@ -19,6 +19,15 @@ async function run() {
     assert.equal(b.status, 'healthy');
   });
 
+  const docsRes = await fetch(`${BASE_URL}/docs`);
+  const docsHtml = await docsRes.text();
+  assert.equal(docsRes.status, 200, `/docs returned HTTP ${docsRes.status}`);
+  for (const needle of ['Try It Live', 'id="tryEndpoint"', 'data-copy="cfgClaude"', 'data-copy="cfgCursor"', 'data-copy="cfgGeneric"', 'mcp-remote']) {
+    assert.ok(docsHtml.includes(needle), `/docs missing ${needle}`);
+  }
+  assert.ok(!/<script[^>]+src=/.test(docsHtml), '/docs must not load external scripts');
+  console.log('PASS: /docs Try It Live explorer + MCP copy snippets');
+
   await testEndpoint('OpenAPI', '/openapi.json', (b) => {
     assert.equal(b.openapi, '3.1.0');
     assert.ok(b.paths['/v1/sec/form-d']);
@@ -50,8 +59,10 @@ async function run() {
   });
   assert.equal(mcpToolsRes.status, 200);
   const mcpTools = await mcpToolsRes.json();
-  assert.equal(mcpTools.result.tools.length, 5);
-  console.log('PASS: MCP tools/list (5 tools:', mcpTools.result.tools.map((t) => t.name).join(', '), ')');
+  const toolNames = mcpTools.result.tools.map((t) => t.name);
+  assert.equal(toolNames.length, 7);
+  for (const n of ['search_fda_recalls', 'search_federal_register']) assert.ok(toolNames.includes(n), `Missing MCP tool ${n}`);
+  console.log('PASS: MCP tools/list (7 tools:', mcpTools.result.tools.map((t) => t.name).join(', '), ')');
 
   const mcpCallRes = await fetch(`${BASE_URL}/mcp`, {
     method: 'POST',
@@ -101,6 +112,14 @@ async function run() {
     assert.ok(Array.isArray(b.data) && b.data.length > 0, 'Expected non-empty ATS jobs');
   });
   console.log('  Sample ATS Job:', ats.data[0].title, '| loc:', ats.data[0].location, '| provider:', ats.data[0].provider);
+
+  for (const [name, path] of [['openFDA Recalls', '/v1/fda/recalls?category=drug&limit=3'], ['Federal Register', '/v1/federal-register/documents?type=RULE&limit=3']]) {
+    await testEndpoint(name, path, (b, res) => {
+      assert.equal(b.ok, true);
+      assert.ok(Array.isArray(b.data) && b.data.length > 0, `Expected non-empty ${name} records`);
+      assert.ok(['HIT', 'MISS'].includes(res.headers.get('x-cache')), `${name} missing X-Cache header`);
+    });
+  }
 
   console.log('All live checks passed.');
 }

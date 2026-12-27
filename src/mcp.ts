@@ -9,7 +9,7 @@ import { checkX402Payment } from './middleware/x402';
 import { ApiError, Env } from './types';
 
 export const MCP_SERVER_NAME = 'US Corporate & Gov Intel MCP';
-export const MCP_SERVER_VERSION = '1.1.0';
+export const MCP_SERVER_VERSION = '1.2.0';
 export const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
 export const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'];
 

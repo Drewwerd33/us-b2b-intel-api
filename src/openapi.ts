@@ -3,7 +3,7 @@ export function buildOpenApiSpec(baseUrl: string) {
     openapi: '3.1.0',
     info: {
       title: 'US Corporate & Gov Intel API',
-      version: '1.1.0',
+      version: '1.2.0',
       description:
         'Unified REST and MCP API delivering structured US corporate filings (SEC Form D, 8-K, 13F), USASpending federal contracts & grants, openFDA recalls, Federal Register rules, and normalized Greenhouse/Lever/Ashby job board listings.',
       contact: {

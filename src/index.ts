@@ -14,7 +14,7 @@ import { MCP_TOOLS, MCP_SERVER_NAME, MCP_SERVER_VERSION, DEFAULT_PROTOCOL_VERSIO
 import { ApiError, ApiErrorResponse, ApiSuccessResponse, Env, HandlerResult } from './types';
 
 const SERVICE_NAME = 'us-b2b-intel-api';
-const SERVICE_VERSION = '1.1.0';
+const SERVICE_VERSION = '1.2.0';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',

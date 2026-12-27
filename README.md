@@ -61,3 +61,8 @@ MIT
 - `GET /v1/fda/recalls` (MCP: `search_fda_recalls`): Live openFDA drug, medical device, and food enforcement recall reports.
 - `GET /v1/federal-register/documents` (MCP: `search_federal_register`): Live US Federal Register final rules, proposed rules, agency notices, and executive orders.
 - Edge caching (`Cache-Control: public, max-age=300`, `X-Cache: HIT|MISS`) and 30-day recency default on `/v1/sec/8k`.
+
+### v1.2.0 Interactive Docs & MCP Setup
+- `/docs` now includes a "Try It Live" explorer (vanilla JS, no external dependencies) for all 7 endpoints, showing formatted JSON, HTTP status, round-trip latency, and the `X-Cache` header.
+- One-click copy-paste MCP configs for Claude Desktop (via `mcp-remote`), Cursor, and generic Streamable HTTP clients.
+- Syndication copy (RapidAPI, Smithery/Glama, MCP Registry) refreshed for all 7 REST endpoints / 7 MCP tools and edge caching.
