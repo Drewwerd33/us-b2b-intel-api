@@ -368,12 +368,21 @@ async function dispatchTool(
     case 'search_sec_insider_trades': {
       const params: SecInsiderTradesParams = {
         q: asStr(args.q),
-        cik: asStrOrNum(args.cik) !== undefined ? String(asStrOrNum(args.cik)) : undefined,
+        cik: asStr(args.cik),
         startDate: asStr(args.startDate),
         endDate: asStr(args.endDate),
         limit: asStrOrNum(args.limit),
+        includeTransactions: asStrOrBool(args.includeTransactions),
       };
       return handleSecInsiderTrades(params, env);
+    }
+    case 'get_sec_form4_transactions': {
+      const params: SecForm4TransactionsParams = {
+        cik: asStr(args.cik),
+        accession: asStr(args.accession),
+        xmlUrl: asStr(args.xmlUrl),
+      };
+      return handleSecForm4Transactions(params, env);
     }
     default:
       throw new ApiError(`Unknown MCP tool: ${name}`, -32602);
