@@ -85,3 +85,5 @@ finance, sec, edgar, government-data, b2b, sales-intelligence, venture-capital, 
   }
 }
 ```
+
+- `get_sec_form4_transactions` — Fetch and parse raw SEC EDGAR Form 4 XML into structured insider buy/sell transactions.

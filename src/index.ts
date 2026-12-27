@@ -3,6 +3,7 @@ import { handleFdaRecalls } from './handlers/fdaRecalls';
 import { handleClinicalTrials } from './handlers/clinicalTrials';
 import { handleFederalRegister } from './handlers/federalRegister';
 import { handleSecInsiderTrades } from './handlers/secInsiderTrades';
+import { handleSecForm4Transactions } from './handlers/secForm4Transactions';
 import { handleSec13F } from './handlers/sec13f';
 import { handleSec8K } from './handlers/sec8k';
 import { handleSecFormD } from './handlers/secFormD';
@@ -16,7 +17,7 @@ import { MCP_TOOLS, MCP_SERVER_NAME, MCP_SERVER_VERSION, DEFAULT_PROTOCOL_VERSIO
 import { ApiError, ApiErrorResponse, ApiSuccessResponse, Env, HandlerResult } from './types';
 
 const SERVICE_NAME = 'us-b2b-intel-api';
-const SERVICE_VERSION = '1.3.0';
+const SERVICE_VERSION = '1.4.0';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -490,6 +491,24 @@ async function route(request: Request, env: Env): Promise<Response> {
                 startDate: getParam(url, 'startDate'),
                 endDate: getParam(url, 'endDate'),
                 limit: getParam(url, 'limit'),
+                includeTransactions: getParam(url, 'includeTransactions'),
+              },
+              env,
+            ),
+        );
+
+      case '/v1/sec/form4-transactions':
+        return runDataEndpoint(
+          request,
+          env,
+          pathname,
+          'SEC EDGAR Form 4 XML structured insider buy/sell transaction parser',
+          () =>
+            handleSecForm4Transactions(
+              {
+                cik: getParam(url, 'cik'),
+                accession: getParam(url, 'accession'),
+                xmlUrl: getParam(url, 'xmlUrl'),
               },
               env,
             ),

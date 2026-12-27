@@ -81,3 +81,5 @@ GET /v1/fda/recalls?category=drug&classification=Class%20I&limit=5
 GET /v1/federal-register/documents?type=RULE&limit=5
 GET /v1/ats/jobs?provider=greenhouse&company=stripe&limit=5
 ```
+
+- `GET /v1/sec/form4-transactions?cik=&accession=` — Structured SEC Form 4 XML parser (owner title, director/10% flags, transaction code P/S/A/M, shares, price per share, total USD value, post-tx shares, 10b5-1 plan flag).

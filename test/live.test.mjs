@@ -36,7 +36,7 @@ async function run() {
     assert.ok(b.paths['/v1/usaspending/contracts']);
     assert.ok(b.paths['/v1/ats/jobs']);
     for (const p of ['/v1/fda/recalls', '/v1/federal-register/documents', '/v1/clinical-trials', '/v1/sec/insider-trades']) assert.ok(b.paths[p], `OpenAPI missing ${p}`);
-    assert.equal(b.info.version, '1.3.0');
+    assert.equal(b.info.version, '1.4.0');
   });
 
   const mcpInitRes = await fetch(`${BASE_URL}/mcp`, {
@@ -62,9 +62,9 @@ async function run() {
   assert.equal(mcpToolsRes.status, 200);
   const mcpTools = await mcpToolsRes.json();
   const toolNames = mcpTools.result.tools.map((t) => t.name);
-  assert.equal(toolNames.length, 9);
+  assert.equal(toolNames.length, 10);
   for (const n of ['search_fda_recalls', 'search_federal_register', 'search_clinical_trials', 'search_sec_insider_trades']) assert.ok(toolNames.includes(n), `Missing MCP tool ${n}`);
-  console.log('PASS: MCP tools/list (9 tools:', mcpTools.result.tools.map((t) => t.name).join(', '), ')');
+  console.log('PASS: MCP tools/list (10 tools:', mcpTools.result.tools.map((t) => t.name).join(', '), ')');
 
   const mcpCallRes = await fetch(`${BASE_URL}/mcp`, {
     method: 'POST',
@@ -160,6 +160,41 @@ async function run() {
   assert.equal(badPhase.status, 400, 'invalid phase should be 400');
   console.log('PASS: invalid phase rejected with 400');
 
+
+  const form4TxRes = await fetch(`${BASE_URL}/v1/sec/form4-transactions?cik=0001847367&accession=0002169876-26-000004`);
+  assert.equal(form4TxRes.status, 200);
+  const form4Tx = await form4TxRes.json();
+  assert.equal(form4Tx.ok, true);
+  assert.equal(form4Tx.source, 'sec-edgar-form-4-xml');
+  assert.ok(form4Tx.count >= 1, 'Expected at least 1 Form 4 transaction');
+  assert.ok(form4Tx.data[0].reportingOwnerName, 'Expected reportingOwnerName');
+  assert.ok(form4Tx.data[0].transactionCode, 'Expected transactionCode');
+  console.log(`PASS: SEC Form 4 XML Transactions (${form4Tx.count}) | owner: ${form4Tx.data[0].reportingOwnerName} | code: ${form4Tx.data[0].transactionCode} | shares: ${form4Tx.data[0].shares}`);
+
+  const insEnrichedRes = await fetch(`${BASE_URL}/v1/sec/insider-trades?limit=2&includeTransactions=true`);
+  assert.equal(insEnrichedRes.status, 200);
+  const insEnriched = await insEnrichedRes.json();
+  assert.equal(insEnriched.ok, true);
+  assert.ok(Array.isArray(insEnriched.data[0].transactions), 'Expected inline transactions array');
+  console.log(`PASS: SEC Insider Trades inline XML enrichment (${insEnriched.data[0].transactions.length} txs on first filing)`);
+
+  const mcpForm4Res = await fetch(`${BASE_URL}/mcp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 99,
+      method: 'tools/call',
+      params: { name: 'get_sec_form4_transactions', arguments: { cik: '0001847367', accession: '0002169876-26-000004' } },
+    }),
+  });
+  assert.equal(mcpForm4Res.status, 200);
+  const mcpForm4 = await mcpForm4Res.json();
+  const mcpForm4Data = JSON.parse(mcpForm4.result.content[0].text);
+  assert.equal(mcpForm4Data.source, 'sec-edgar-form-4-xml');
+  assert.ok(mcpForm4Data.data.length >= 1);
+  console.log(`PASS: MCP get_sec_form4_transactions -> ${mcpForm4Data.data.length} parsed transactions`);
+
   console.log('All live checks passed.');
 }
 
@@ -167,3 +202,4 @@ run().catch((err) => {
   console.error('FAIL:', err);
   process.exit(1);
 });
+

@@ -246,7 +246,7 @@ ${options}
   <h2>Example</h2>
   <pre>curl '${base}/v1/sec/form-d?state=NY&amp;limit=3'</pre>
 
-  <footer>Data sources: SEC EDGAR, USASpending.gov, openFDA, Federal Register, ClinicalTrials.gov, and public Greenhouse/Lever/Ashby job boards. Not affiliated with the SEC or any ATS provider. v1.3.0</footer>
+  <footer>Data sources: SEC EDGAR, USASpending.gov, openFDA, Federal Register, ClinicalTrials.gov, and public Greenhouse/Lever/Ashby job boards. Not affiliated with the SEC or any ATS provider. v1.4.0</footer>
 </main>
 <script>
 ${script}

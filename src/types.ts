@@ -227,6 +227,43 @@ export interface ClinicalTrialRecord {
   url: string;
 }
 
+export interface SecForm4ReportingOwnerDetail {
+  name: string;
+  cik: string | null;
+  isDirector: boolean;
+  isOfficer: boolean;
+  isTenPercentOwner: boolean;
+  officerTitle: string | null;
+}
+
+export interface SecForm4TransactionRecord {
+  accessionNumber: string;
+  cik: string;
+  issuerName: string | null;
+  issuerTicker: string | null;
+  documentType: string | null;
+  periodOfReport: string | null;
+  is10b51Plan: boolean;
+  reportingOwnerName: string;
+  reportingOwnerCik: string | null;
+  officerTitle: string | null;
+  isDirector: boolean;
+  isOfficer: boolean;
+  isTenPercentOwner: boolean;
+  isDerivative: boolean;
+  securityTitle: string;
+  transactionDate: string | null;
+  transactionCode: string | null;
+  transactionCodeLabel: string | null;
+  acquiredDisposed: 'A' | 'D' | null;
+  shares: number | null;
+  pricePerShare: number | null;
+  totalValueUsd: number | null;
+  sharesOwnedFollowing: number | null;
+  directOrIndirect: 'D' | 'I' | null;
+  xmlUrl: string;
+}
+
 export interface SecInsiderTradeRecord {
   filingDate: string;
   entityName: string;
@@ -241,4 +278,7 @@ export interface SecInsiderTradeRecord {
   sic: string | null;
   edgarUrl: string;
   filingIndexUrl: string;
+  transactions?: SecForm4TransactionRecord[];
+  totalBuyUsd?: number;
+  totalSellUsd?: number;
 }

@@ -71,7 +71,11 @@ MIT
 - One-click copy-paste MCP configs for Claude Desktop (via `mcp-remote`), Cursor, and generic Streamable HTTP clients.
 - Syndication copy (RapidAPI, Smithery/Glama, MCP Registry) refreshed for all 7 REST endpoints / 7 MCP tools and edge caching.
 
-### v1.3.0 Clinical Trials & Insider Filings
+### v1.4.0 Clinical Trials & Insider Filings
 - `GET /v1/clinical-trials` (MCP: `search_clinical_trials`): ClinicalTrials.gov v2 studies filtered by `q`, `condition`, `sponsor`, `status`, `phase`, `limit`. Returns NCT ID, title, sponsor, phase, status, enrollment, start/completion dates, conditions, and study URL.
 - `GET /v1/sec/insider-trades` (MCP: `search_sec_insider_trades`): SEC EDGAR Form 4 insider filings via full-text search, defaulting to the last 30 days (UTC), newest first. Filter by `q`, `cik`, `startDate`, `endDate`, `limit`. Returns filing date, issuer, CIK, tickers, reporting owners, form type, accession number, and EDGAR URL.
-- `/docs` Try It Live explorer and endpoint table now cover all 9 REST endpoints; MCP `tools/list` returns 9 tools.
+- `/docs` Try It Live explorer and endpoint table now cover all 10 REST endpoints; MCP `tools/list` returns 9 tools.
+
+### v1.4.0 Update
+- Added `GET /v1/sec/form4-transactions?cik=&accession=` and MCP tool `get_sec_form4_transactions` to parse raw SEC EDGAR Form 4 XML into structured insider buy/sell transactions (owner title, transaction code `P`/`S`/`A`/`M`, shares, price per share, USD value, post-transaction shares, and 10b5-1 plan flag).
+- Added optional `includeTransactions=true` on `GET /v1/sec/insider-trades` to enrich up to 5 filings inline with parsed buy/sell totals.

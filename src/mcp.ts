@@ -3,6 +3,7 @@ import { handleFdaRecalls, FdaRecallsParams } from './handlers/fdaRecalls';
 import { handleClinicalTrials, ClinicalTrialsParams } from './handlers/clinicalTrials';
 import { handleFederalRegister, FederalRegisterParams } from './handlers/federalRegister';
 import { handleSecInsiderTrades, SecInsiderTradesParams } from './handlers/secInsiderTrades';
+import { handleSecForm4Transactions, SecForm4TransactionsParams } from './handlers/secForm4Transactions';
 import { handleSec13F, Sec13FParams } from './handlers/sec13f';
 import { handleSec8K, Sec8KParams } from './handlers/sec8k';
 import { handleSecFormD, SecFormDParams } from './handlers/secFormD';
@@ -11,7 +12,7 @@ import { checkX402Payment } from './middleware/x402';
 import { ApiError, Env } from './types';
 
 export const MCP_SERVER_NAME = 'US Corporate & Gov Intel MCP';
-export const MCP_SERVER_VERSION = '1.3.0';
+export const MCP_SERVER_VERSION = '1.4.0';
 export const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
 export const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'];
 
@@ -212,7 +213,23 @@ export const MCP_TOOLS: McpToolDefinition[] = [
         startDate: { type: 'string', description: 'Filing start date YYYY-MM-DD (default: 30 days ago)' },
         endDate: { type: 'string', description: 'Filing end date YYYY-MM-DD (default: today)' },
         limit: { type: 'integer', minimum: 1, maximum: 50, default: 10, description: 'Max filings (1-50)' },
+        includeTransactions: { type: 'boolean', default: false, description: 'When true, fetches and parses Form 4 XML buy/sell transactions for up to 5 filings' },
       },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'get_sec_form4_transactions',
+    description:
+      'Fetch and parse the raw SEC EDGAR Form 4 XML for a specific filing into structured insider buy/sell transactions (reporting owner name, officer title, director/10% owner flags, transaction code P/S/A/M, shares, price per share, total USD value, shares owned following, and 10b5-1 plan flag).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        cik: { type: 'string', description: 'Issuer SEC CIK (e.g., 0001847367 or 320193)' },
+        accession: { type: 'string', description: 'SEC accession number (e.g., 0002169876-26-000004)' },
+        xmlUrl: { type: 'string', description: 'Optional direct EDGAR Form 4 XML URL if already known' },
+      },
+      required: ['cik', 'accession'],
       additionalProperties: false,
     },
   },

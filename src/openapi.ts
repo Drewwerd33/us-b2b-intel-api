@@ -3,7 +3,7 @@ export function buildOpenApiSpec(baseUrl: string) {
     openapi: '3.1.0',
     info: {
       title: 'US Corporate & Gov Intel API',
-      version: '1.3.0',
+      version: '1.4.0',
       description:
         'Unified REST and MCP API delivering structured US corporate filings (SEC Form D, 8-K, 13F), USASpending federal contracts & grants, openFDA recalls, Federal Register rules, and normalized Greenhouse/Lever/Ashby job board listings.',
       contact: {
@@ -414,6 +414,24 @@ export function buildOpenApiSpec(baseUrl: string) {
             '400': { $ref: '#/components/responses/BadRequest' },
             '429': { $ref: '#/components/responses/RateLimited' },
             '502': { $ref: '#/components/responses/UpstreamError' },
+          },
+        },
+      },
+      '/v1/sec/form4-transactions': {
+        get: {
+          operationId: 'getSecForm4Transactions',
+          summary: 'Parse structured SEC Form 4 XML insider buy/sell transactions',
+          description:
+            'Fetches and parses the raw SEC EDGAR Form 4 XML document for a given CIK and accession number into structured insider transactions (owner name, officer title, director/10% owner flags, transaction code P/S/A/M, shares, price per share, total USD value, post-transaction shares, 10b5-1 flag).',
+          tags: ['SEC Filings'],
+          parameters: [
+            { name: 'cik', in: 'query', required: true, schema: { type: 'string' }, description: 'Issuer SEC CIK (e.g., 0001847367)' },
+            { name: 'accession', in: 'query', required: true, schema: { type: 'string' }, description: 'SEC accession number (e.g., 0002169876-26-000004)' },
+            { name: 'xmlUrl', in: 'query', required: false, schema: { type: 'string' }, description: 'Optional direct Form 4 XML URL' },
+          ],
+          responses: {
+            '200': { description: 'Parsed Form 4 insider transactions' },
+            '400': { description: 'Missing or invalid cik/accession' },
           },
         },
       },

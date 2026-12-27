@@ -1,5 +1,6 @@
 import { Env, HandlerResult, SecInsiderTradeRecord } from '../types';
 import { clampLimit, fetchWithRetry, padCik } from '../utils/http';
+import { fetchAndParseForm4 } from './secForm4Transactions';
 
 export interface SecInsiderTradesParams {
   q?: string;
@@ -7,6 +8,7 @@ export interface SecInsiderTradesParams {
   startDate?: string;
   endDate?: string;
   limit?: number | string;
+  includeTransactions?: boolean | string;
 }
 
 interface EftsHitSource {
@@ -147,5 +149,32 @@ export async function handleSecInsiderTrades(
   }
   results.sort((a, b) => b.filingDate.localeCompare(a.filingDate));
 
-  return { source: 'sec-edgar-form-4', data: results.slice(0, limit) };
+  const sliced = results.slice(0, limit);
+  const wantTx =
+    params.includeTransactions === true ||
+    String(params.includeTransactions ?? '').toLowerCase() === 'true' ||
+    String(params.includeTransactions ?? '') === '1';
+
+  if (wantTx && sliced.length > 0) {
+    const toEnrich = sliced.slice(0, 5);
+    await Promise.all(
+      toEnrich.map(async (rec) => {
+        try {
+          const parsed = await fetchAndParseForm4(
+            { cik: rec.cik, accession: rec.accessionNumber, xmlUrl: rec.edgarUrl },
+            env,
+          );
+          rec.transactions = parsed.transactions;
+          rec.totalBuyUsd = parsed.totalBuyUsd;
+          rec.totalSellUsd = parsed.totalSellUsd;
+        } catch {
+          rec.transactions = [];
+          rec.totalBuyUsd = 0;
+          rec.totalSellUsd = 0;
+        }
+      }),
+    );
+  }
+
+  return { source: 'sec-edgar-form-4', data: sliced };
 }
