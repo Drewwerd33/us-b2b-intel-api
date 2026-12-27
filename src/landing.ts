@@ -34,6 +34,16 @@ const ENDPOINTS: Array<{ path: string; desc: string; example: string }> = [
     desc: 'Live US Federal Register final rules, proposed rules, agency notices, and executive orders.',
     example: '/v1/federal-register/documents?type=RULE&limit=5',
   },
+  {
+    path: '/v1/clinical-trials',
+    desc: 'ClinicalTrials.gov studies by keyword, condition, sponsor, status and phase (NCT ID, sponsor, phase, enrollment, dates).',
+    example: '/v1/clinical-trials?condition=diabetes&status=RECRUITING&phase=PHASE3&limit=5',
+  },
+  {
+    path: '/v1/sec/insider-trades',
+    desc: 'SEC EDGAR Form 4 insider filings from the last 30 days by keyword or CIK (issuer, reporting owners, accession, EDGAR link).',
+    example: '/v1/sec/insider-trades?q=Apple&limit=5',
+  },
 ];
 
 function esc(s: string): string {
@@ -140,7 +150,7 @@ export function renderLandingPage(baseUrl: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>US Corporate &amp; Gov Intel API</title>
-<meta name="description" content="REST and MCP API for SEC Form D, 8-K and 13F filings, USASpending federal awards, openFDA recalls, Federal Register documents, and Greenhouse/Lever/Ashby job boards.">
+<meta name="description" content="REST and MCP API for SEC Form D, 8-K and 13F filings, USASpending federal awards, openFDA recalls, Federal Register documents, ClinicalTrials.gov studies, SEC Form 4 insider filings, and Greenhouse/Lever/Ashby job boards.">
 <style>
   :root { color-scheme: light dark; }
   body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; line-height: 1.55; }
@@ -174,7 +184,7 @@ export function renderLandingPage(baseUrl: string): string {
 <body>
 <main>
   <h1>US Corporate &amp; Gov Intel API</h1>
-  <p class="lead">Structured US corporate filings (SEC Form D, 8-K, 13F), USASpending federal awards, openFDA recalls, Federal Register rules and notices, and live Greenhouse, Lever and Ashby job boards — as normalized JSON over REST, plus a Streamable HTTP MCP server for AI agents. Responses are cached at Cloudflare's edge for 5 minutes.</p>
+  <p class="lead">Structured US corporate filings (SEC Form D, 8-K, 13F), USASpending federal awards, openFDA recalls, Federal Register rules and notices, ClinicalTrials.gov studies, SEC Form 4 insider filings, and live Greenhouse, Lever and Ashby job boards — as normalized JSON over REST, plus a Streamable HTTP MCP server for AI agents. Responses are cached at Cloudflare's edge for 5 minutes.</p>
   <p class="links">
     <a href="#try">Try it live</a>
     <a href="#mcp-config">MCP setup</a>
@@ -208,7 +218,7 @@ ${options}
   </div>
 
   <h2>MCP (AI agents)</h2>
-  <p>Connect any Streamable HTTP MCP client to <code>${mcpUrl}</code>. Tools: <code>search_sec_form_d</code>, <code>search_sec_8k</code>, <code>get_sec_13f_holdings</code>, <code>search_usaspending_contracts</code>, <code>search_ats_jobs</code>, <code>search_fda_recalls</code>, <code>search_federal_register</code>.</p>
+  <p>Connect any Streamable HTTP MCP client to <code>${mcpUrl}</code>. Tools: <code>search_sec_form_d</code>, <code>search_sec_8k</code>, <code>get_sec_13f_holdings</code>, <code>search_usaspending_contracts</code>, <code>search_ats_jobs</code>, <code>search_fda_recalls</code>, <code>search_federal_register</code>, <code>search_clinical_trials</code>, <code>search_sec_insider_trades</code>.</p>
   <pre>curl -X POST ${mcpUrl} \\
   -H 'Content-Type: application/json' \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre>
@@ -236,7 +246,7 @@ ${options}
   <h2>Example</h2>
   <pre>curl '${base}/v1/sec/form-d?state=NY&amp;limit=3'</pre>
 
-  <footer>Data sources: SEC EDGAR, USASpending.gov, openFDA, Federal Register, and public Greenhouse/Lever/Ashby job boards. Not affiliated with the SEC or any ATS provider. v1.2.0</footer>
+  <footer>Data sources: SEC EDGAR, USASpending.gov, openFDA, Federal Register, ClinicalTrials.gov, and public Greenhouse/Lever/Ashby job boards. Not affiliated with the SEC or any ATS provider. v1.3.0</footer>
 </main>
 <script>
 ${script}

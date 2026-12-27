@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.drewwerd33/us-b2b-intel",
   "title": "US Corporate & Gov Intel MCP",
-  "description": "SEC Form D, 8-K, 13F, USASpending federal awards, openFDA recalls, Federal Register, and Greenhouse/Lever/Ashby jobs for AI agents.",
-  "version": "1.2.0",
+  "description": "SEC Form D, 8-K, 13F, USASpending federal awards, openFDA recalls, Federal Register, ClinicalTrials.gov studies, SEC Form 4 insider filings, and Greenhouse/Lever/Ashby jobs for AI agents.",
+  "version": "1.3.0",
   "websiteUrl": "https://us-b2b-intel-api.usb2bintel.workers.dev/",
   "remotes": [
     {

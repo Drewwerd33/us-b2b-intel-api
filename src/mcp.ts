@@ -1,6 +1,8 @@
 import { handleAtsJobs, AtsJobsParams } from './handlers/atsJobs';
 import { handleFdaRecalls, FdaRecallsParams } from './handlers/fdaRecalls';
+import { handleClinicalTrials, ClinicalTrialsParams } from './handlers/clinicalTrials';
 import { handleFederalRegister, FederalRegisterParams } from './handlers/federalRegister';
+import { handleSecInsiderTrades, SecInsiderTradesParams } from './handlers/secInsiderTrades';
 import { handleSec13F, Sec13FParams } from './handlers/sec13f';
 import { handleSec8K, Sec8KParams } from './handlers/sec8k';
 import { handleSecFormD, SecFormDParams } from './handlers/secFormD';
@@ -9,7 +11,7 @@ import { checkX402Payment } from './middleware/x402';
 import { ApiError, Env } from './types';
 
 export const MCP_SERVER_NAME = 'US Corporate & Gov Intel MCP';
-export const MCP_SERVER_VERSION = '1.2.0';
+export const MCP_SERVER_VERSION = '1.3.0';
 export const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
 export const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'];
 
@@ -181,6 +183,39 @@ export const MCP_TOOLS: McpToolDefinition[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'search_clinical_trials',
+    description:
+      'Search ClinicalTrials.gov studies by keyword, condition, sponsor, recruitment status, and phase. Returns NCT ID, title, sponsor, phase, status, enrollment, dates, conditions, and study URL.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        q: { type: 'string', description: 'General keyword search (intervention, title, condition, etc.)' },
+        condition: { type: 'string', description: 'Condition or disease (e.g. diabetes, lung cancer)' },
+        sponsor: { type: 'string', description: 'Lead sponsor or collaborator name (e.g. Pfizer)' },
+        status: { type: 'string', description: 'Comma-separated overall status values, e.g. RECRUITING, COMPLETED, TERMINATED' },
+        phase: { type: 'string', description: 'Comma-separated phases: EARLY_PHASE1, PHASE1, PHASE2, PHASE3, PHASE4, NA (or 0-4)' },
+        limit: { type: 'integer', minimum: 1, maximum: 50, default: 10, description: 'Max studies (1-50)' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'search_sec_insider_trades',
+    description:
+      'Search SEC EDGAR Form 4 insider filings (officers, directors, 10% owners) via full-text search. Defaults to the last 30 days, newest first. Returns filing date, issuer, CIK, reporting owners, form type, accession number, and EDGAR URL.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        q: { type: 'string', description: 'Full-text keyword (issuer name, ticker, insider name)' },
+        cik: { type: 'string', description: 'Issuer or reporting-owner CIK' },
+        startDate: { type: 'string', description: 'Filing start date YYYY-MM-DD (default: 30 days ago)' },
+        endDate: { type: 'string', description: 'Filing end date YYYY-MM-DD (default: today)' },
+        limit: { type: 'integer', minimum: 1, maximum: 50, default: 10, description: 'Max filings (1-50)' },
+      },
+      additionalProperties: false,
+    },
+  },
 ];
 
 function jsonRpcResult(id: string | number | null, result: unknown) {
@@ -301,6 +336,27 @@ async function dispatchTool(
         limit: asStrOrNum(args.limit),
       };
       return handleFederalRegister(params, env);
+    }
+    case 'search_clinical_trials': {
+      const params: ClinicalTrialsParams = {
+        q: asStr(args.q),
+        condition: asStr(args.condition),
+        sponsor: asStr(args.sponsor),
+        status: asStr(args.status),
+        phase: asStrOrNum(args.phase) !== undefined ? String(asStrOrNum(args.phase)) : undefined,
+        limit: asStrOrNum(args.limit),
+      };
+      return handleClinicalTrials(params, env);
+    }
+    case 'search_sec_insider_trades': {
+      const params: SecInsiderTradesParams = {
+        q: asStr(args.q),
+        cik: asStrOrNum(args.cik) !== undefined ? String(asStrOrNum(args.cik)) : undefined,
+        startDate: asStr(args.startDate),
+        endDate: asStr(args.endDate),
+        limit: asStrOrNum(args.limit),
+      };
+      return handleSecInsiderTrades(params, env);
     }
     default:
       throw new ApiError(`Unknown MCP tool: ${name}`, -32602);

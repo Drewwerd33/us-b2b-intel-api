@@ -16,8 +16,12 @@ Cloudflare Workers REST API and Streamable HTTP MCP server for US corporate, fin
 | `GET /v1/sec/13f` | `get_sec_13f_holdings` | SEC Form 13F institutional holdings by manager CIK or name |
 | `GET /v1/usaspending/contracts` | `search_usaspending_contracts` | USASpending.gov federal contracts, grants, IDVs, loans |
 | `GET /v1/ats/jobs` | `search_ats_jobs` | Live Greenhouse, Lever, and Ashby job postings |
+| `GET /v1/fda/recalls` | `search_fda_recalls` | openFDA drug, device, and food recall enforcement reports |
+| `GET /v1/federal-register/documents` | `search_federal_register` | Federal Register rules, proposed rules, notices, executive orders |
+| `GET /v1/clinical-trials` | `search_clinical_trials` | ClinicalTrials.gov studies by condition, sponsor, status, and phase |
+| `GET /v1/sec/insider-trades` | `search_sec_insider_trades` | SEC Form 4 insider filings from the last 30 days |
 
-Data comes from public SEC EDGAR, USASpending.gov, and public ATS job boards.
+Data comes from public SEC EDGAR, USASpending.gov, openFDA, the Federal Register, ClinicalTrials.gov, and public ATS job boards.
 
 ## MCP client config
 
@@ -66,3 +70,8 @@ MIT
 - `/docs` now includes a "Try It Live" explorer (vanilla JS, no external dependencies) for all 7 endpoints, showing formatted JSON, HTTP status, round-trip latency, and the `X-Cache` header.
 - One-click copy-paste MCP configs for Claude Desktop (via `mcp-remote`), Cursor, and generic Streamable HTTP clients.
 - Syndication copy (RapidAPI, Smithery/Glama, MCP Registry) refreshed for all 7 REST endpoints / 7 MCP tools and edge caching.
+
+### v1.3.0 Clinical Trials & Insider Filings
+- `GET /v1/clinical-trials` (MCP: `search_clinical_trials`): ClinicalTrials.gov v2 studies filtered by `q`, `condition`, `sponsor`, `status`, `phase`, `limit`. Returns NCT ID, title, sponsor, phase, status, enrollment, start/completion dates, conditions, and study URL.
+- `GET /v1/sec/insider-trades` (MCP: `search_sec_insider_trades`): SEC EDGAR Form 4 insider filings via full-text search, defaulting to the last 30 days (UTC), newest first. Filter by `q`, `cik`, `startDate`, `endDate`, `limit`. Returns filing date, issuer, CIK, tickers, reporting owners, form type, accession number, and EDGAR URL.
+- `/docs` Try It Live explorer and endpoint table now cover all 9 REST endpoints; MCP `tools/list` returns 9 tools.

@@ -207,3 +207,38 @@ export interface FederalRegisterDocumentRecord {
   htmlUrl: string;
   pdfUrl: string | null;
 }
+
+export interface ClinicalTrialRecord {
+  nctId: string;
+  title: string;
+  officialTitle: string | null;
+  sponsor: string | null;
+  sponsorClass: string | null;
+  phases: string[];
+  phase: string | null;
+  status: string | null;
+  studyType: string | null;
+  enrollment: number | null;
+  enrollmentType: string | null;
+  startDate: string | null;
+  completionDate: string | null;
+  primaryCompletionDate: string | null;
+  conditions: string[];
+  url: string;
+}
+
+export interface SecInsiderTradeRecord {
+  filingDate: string;
+  entityName: string;
+  issuerName: string;
+  issuerCik: string;
+  cik: string;
+  tickers: string[];
+  reportingOwners: Array<{ name: string; cik: string | null }>;
+  formType: string;
+  accessionNumber: string;
+  periodOfReport: string | null;
+  sic: string | null;
+  edgarUrl: string;
+  filingIndexUrl: string;
+}

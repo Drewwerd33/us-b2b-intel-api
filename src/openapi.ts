@@ -3,7 +3,7 @@ export function buildOpenApiSpec(baseUrl: string) {
     openapi: '3.1.0',
     info: {
       title: 'US Corporate & Gov Intel API',
-      version: '1.2.0',
+      version: '1.3.0',
       description:
         'Unified REST and MCP API delivering structured US corporate filings (SEC Form D, 8-K, 13F), USASpending federal contracts & grants, openFDA recalls, Federal Register rules, and normalized Greenhouse/Lever/Ashby job board listings.',
       contact: {
@@ -389,6 +389,49 @@ export function buildOpenApiSpec(baseUrl: string) {
           ],
           responses: {
             '200': { description: 'Federal Register documents', content: { 'application/json': { schema: { type: 'object' } } } },
+            '400': { $ref: '#/components/responses/BadRequest' },
+            '429': { $ref: '#/components/responses/RateLimited' },
+            '502': { $ref: '#/components/responses/UpstreamError' },
+          },
+        },
+      },
+      '/v1/clinical-trials': {
+        get: {
+          operationId: 'searchClinicalTrials',
+          summary: 'Search ClinicalTrials.gov studies',
+          description: 'Queries the ClinicalTrials.gov v2 API for studies by keyword, condition, sponsor, recruitment status, and phase, sorted by most recently updated.',
+          tags: ['Healthcare'],
+          parameters: [
+            { name: 'q', in: 'query', schema: { type: 'string' }, description: 'General keyword search' },
+            { name: 'condition', in: 'query', schema: { type: 'string' }, description: 'Condition or disease' },
+            { name: 'sponsor', in: 'query', schema: { type: 'string' }, description: 'Sponsor or collaborator name' },
+            { name: 'status', in: 'query', schema: { type: 'string' }, description: 'Comma-separated status values, e.g. RECRUITING,COMPLETED' },
+            { name: 'phase', in: 'query', schema: { type: 'string' }, description: 'Comma-separated phases: EARLY_PHASE1, PHASE1, PHASE2, PHASE3, PHASE4, NA' },
+            { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 50, default: 10 } },
+          ],
+          responses: {
+            '200': { description: 'Normalized clinical trial records', content: { 'application/json': { schema: { type: 'object' } } } },
+            '400': { $ref: '#/components/responses/BadRequest' },
+            '429': { $ref: '#/components/responses/RateLimited' },
+            '502': { $ref: '#/components/responses/UpstreamError' },
+          },
+        },
+      },
+      '/v1/sec/insider-trades': {
+        get: {
+          operationId: 'searchSecInsiderTrades',
+          summary: 'Search SEC Form 4 insider filings',
+          description: 'Queries SEC EDGAR full-text search for Form 4 insider filings, defaulting to the last 30 days (UTC) and sorted by filing date descending.',
+          tags: ['SEC'],
+          parameters: [
+            { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Full-text keyword (issuer, ticker, insider)' },
+            { name: 'cik', in: 'query', schema: { type: 'string' }, description: 'Issuer or reporting owner CIK' },
+            { name: 'startDate', in: 'query', schema: { type: 'string', format: 'date' } },
+            { name: 'endDate', in: 'query', schema: { type: 'string', format: 'date' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 50, default: 10 } },
+          ],
+          responses: {
+            '200': { description: 'Normalized Form 4 filing records', content: { 'application/json': { schema: { type: 'object' } } } },
             '400': { $ref: '#/components/responses/BadRequest' },
             '429': { $ref: '#/components/responses/RateLimited' },
             '502': { $ref: '#/components/responses/UpstreamError' },

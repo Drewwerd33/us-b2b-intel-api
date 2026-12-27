@@ -1,6 +1,8 @@
 import { handleAtsJobs } from './handlers/atsJobs';
 import { handleFdaRecalls } from './handlers/fdaRecalls';
+import { handleClinicalTrials } from './handlers/clinicalTrials';
 import { handleFederalRegister } from './handlers/federalRegister';
+import { handleSecInsiderTrades } from './handlers/secInsiderTrades';
 import { handleSec13F } from './handlers/sec13f';
 import { handleSec8K } from './handlers/sec8k';
 import { handleSecFormD } from './handlers/secFormD';
@@ -14,7 +16,7 @@ import { MCP_TOOLS, MCP_SERVER_NAME, MCP_SERVER_VERSION, DEFAULT_PROTOCOL_VERSIO
 import { ApiError, ApiErrorResponse, ApiSuccessResponse, Env, HandlerResult } from './types';
 
 const SERVICE_NAME = 'us-b2b-intel-api';
-const SERVICE_VERSION = '1.2.0';
+const SERVICE_VERSION = '1.3.0';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -257,6 +259,8 @@ async function route(request: Request, env: Env): Promise<Response> {
           'GET /v1/ats/jobs?provider=&company=&q=&remoteOnly=&limit=',
           'GET /v1/fda/recalls?category=&q=&classification=&status=&state=&startDate=&endDate=&limit=',
           'GET /v1/federal-register/documents?q=&type=&agency=&significant=&startDate=&endDate=&limit=',
+          'GET /v1/clinical-trials?q=&condition=&sponsor=&status=&phase=&limit=',
+          'GET /v1/sec/insider-trades?q=&cik=&startDate=&endDate=&limit=',
         ],
         authEnabled: env.AUTH_ENABLED === 'true',
         x402Enabled: env.X402_ENABLED === 'true' && Boolean(env.X402_PAY_TO?.trim()),
@@ -444,6 +448,45 @@ async function route(request: Request, env: Env): Promise<Response> {
                 type: getParam(url, 'type'),
                 agency: getParam(url, 'agency'),
                 significant: getParam(url, 'significant'),
+                startDate: getParam(url, 'startDate'),
+                endDate: getParam(url, 'endDate'),
+                limit: getParam(url, 'limit'),
+              },
+              env,
+            ),
+        );
+
+      case '/v1/clinical-trials':
+        return runDataEndpoint(
+          request,
+          env,
+          pathname,
+          'ClinicalTrials.gov clinical study search',
+          () =>
+            handleClinicalTrials(
+              {
+                q: getParam(url, 'q'),
+                condition: getParam(url, 'condition'),
+                sponsor: getParam(url, 'sponsor'),
+                status: getParam(url, 'status'),
+                phase: getParam(url, 'phase'),
+                limit: getParam(url, 'limit'),
+              },
+              env,
+            ),
+        );
+
+      case '/v1/sec/insider-trades':
+        return runDataEndpoint(
+          request,
+          env,
+          pathname,
+          'SEC EDGAR Form 4 insider filing search',
+          () =>
+            handleSecInsiderTrades(
+              {
+                q: getParam(url, 'q'),
+                cik: getParam(url, 'cik'),
                 startDate: getParam(url, 'startDate'),
                 endDate: getParam(url, 'endDate'),
                 limit: getParam(url, 'limit'),

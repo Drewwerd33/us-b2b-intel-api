@@ -35,6 +35,8 @@ async function run() {
     assert.ok(b.paths['/v1/sec/13f']);
     assert.ok(b.paths['/v1/usaspending/contracts']);
     assert.ok(b.paths['/v1/ats/jobs']);
+    for (const p of ['/v1/fda/recalls', '/v1/federal-register/documents', '/v1/clinical-trials', '/v1/sec/insider-trades']) assert.ok(b.paths[p], `OpenAPI missing ${p}`);
+    assert.equal(b.info.version, '1.3.0');
   });
 
   const mcpInitRes = await fetch(`${BASE_URL}/mcp`, {
@@ -60,9 +62,9 @@ async function run() {
   assert.equal(mcpToolsRes.status, 200);
   const mcpTools = await mcpToolsRes.json();
   const toolNames = mcpTools.result.tools.map((t) => t.name);
-  assert.equal(toolNames.length, 7);
-  for (const n of ['search_fda_recalls', 'search_federal_register']) assert.ok(toolNames.includes(n), `Missing MCP tool ${n}`);
-  console.log('PASS: MCP tools/list (7 tools:', mcpTools.result.tools.map((t) => t.name).join(', '), ')');
+  assert.equal(toolNames.length, 9);
+  for (const n of ['search_fda_recalls', 'search_federal_register', 'search_clinical_trials', 'search_sec_insider_trades']) assert.ok(toolNames.includes(n), `Missing MCP tool ${n}`);
+  console.log('PASS: MCP tools/list (9 tools:', mcpTools.result.tools.map((t) => t.name).join(', '), ')');
 
   const mcpCallRes = await fetch(`${BASE_URL}/mcp`, {
     method: 'POST',
@@ -120,6 +122,43 @@ async function run() {
       assert.ok(['HIT', 'MISS'].includes(res.headers.get('x-cache')), `${name} missing X-Cache header`);
     });
   }
+
+  const ct = await testEndpoint('Clinical Trials', '/v1/clinical-trials?condition=diabetes&status=RECRUITING&phase=PHASE3&limit=3', (b) => {
+    assert.equal(b.ok, true);
+    assert.ok(Array.isArray(b.data) && b.data.length > 0, 'Expected non-empty clinical trials');
+    for (const r of b.data) {
+      assert.match(r.nctId, /^NCT\d{8}$/);
+      assert.equal(r.status, 'RECRUITING');
+      assert.ok(r.phases.includes('PHASE3'), `phase filter leaked: ${r.phases}`);
+    }
+  });
+  console.log('  Sample trial:', ct.data[0].nctId, '|', ct.data[0].title, '| sponsor:', ct.data[0].sponsor, '| phase:', ct.data[0].phase);
+
+  const insider = await testEndpoint('SEC Form 4 Insider Trades', '/v1/sec/insider-trades?limit=5', (b) => {
+    assert.equal(b.ok, true);
+    assert.ok(Array.isArray(b.data) && b.data.length > 0, 'Expected non-empty Form 4 filings');
+    for (const r of b.data) {
+      assert.ok(r.filingDate && r.entityName && r.cik && r.accessionNumber && r.edgarUrl, 'Form 4 record missing fields');
+      assert.ok(['4', '4/A'].includes(r.formType), `unexpected form ${r.formType}`);
+    }
+    const dates = b.data.map((r) => r.filingDate);
+    assert.deepEqual(dates, [...dates].sort().reverse(), 'Form 4 results not sorted by filingDate desc');
+  });
+  console.log('  Sample Form 4:', insider.data[0].filingDate, '|', insider.data[0].entityName, '| owners:', insider.data[0].reportingOwners.map((o) => o.name).join('; '), '|', insider.data[0].edgarUrl);
+
+  for (const [name, tool, args] of [['MCP clinical trials', 'search_clinical_trials', { condition: 'asthma', limit: 2 }], ['MCP insider trades', 'search_sec_insider_trades', { limit: 2 }]]) {
+    const res = await fetch(`${BASE_URL}/mcp`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: tool, arguments: args } }) });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.ok(!body.error, `${name} error: ${JSON.stringify(body.error)}`);
+    const parsed = JSON.parse(body.result.content[0].text);
+    assert.ok(Array.isArray(parsed.data) && parsed.data.length > 0, `${name} returned empty data`);
+    console.log(`PASS: ${name} ->`, parsed.data.length, 'records');
+  }
+
+  const badPhase = await fetch(`${BASE_URL}/v1/clinical-trials?phase=PHASE9`);
+  assert.equal(badPhase.status, 400, 'invalid phase should be 400');
+  console.log('PASS: invalid phase rejected with 400');
 
   console.log('All live checks passed.');
 }
