@@ -3,9 +3,9 @@ export function buildOpenApiSpec(baseUrl: string) {
     openapi: '3.1.0',
     info: {
       title: 'US Corporate & Gov Intel API',
-      version: '1.0.0',
+      version: '1.1.0',
       description:
-        'Unified REST and MCP API delivering structured US corporate filings (SEC Form D, 8-K, 13F), USASpending federal contracts & grants, and normalized Greenhouse/Lever/Ashby job board listings.',
+        'Unified REST and MCP API delivering structured US corporate filings (SEC Form D, 8-K, 13F), USASpending federal contracts & grants, openFDA recalls, Federal Register rules, and normalized Greenhouse/Lever/Ashby job board listings.',
       contact: {
         name: 'US B2B Intel API',
         email: 'contact@usb2bintel.dev',
@@ -343,6 +343,53 @@ export function buildOpenApiSpec(baseUrl: string) {
             '401': { $ref: '#/components/responses/Unauthorized' },
             '402': { $ref: '#/components/responses/PaymentRequired' },
             '404': { $ref: '#/components/responses/NotFound' },
+            '429': { $ref: '#/components/responses/RateLimited' },
+            '502': { $ref: '#/components/responses/UpstreamError' },
+          },
+        },
+      },
+      '/v1/fda/recalls': {
+        get: {
+          operationId: 'searchFdaRecalls',
+          summary: 'Search openFDA drug, medical device, and food recalls',
+          description: 'Queries openFDA enforcement reports sorted by report date descending.',
+          tags: ['Regulatory'],
+          parameters: [
+            { name: 'category', in: 'query', schema: { type: 'string', enum: ['drug', 'device', 'food'], default: 'drug' } },
+            { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Keyword search across reason, product, and recalling firm' },
+            { name: 'classification', in: 'query', schema: { type: 'string', enum: ['Class I', 'Class II', 'Class III'] } },
+            { name: 'status', in: 'query', schema: { type: 'string', enum: ['Ongoing', 'Completed', 'Terminated'] } },
+            { name: 'state', in: 'query', schema: { type: 'string' }, description: '2-letter US state code' },
+            { name: 'startDate', in: 'query', schema: { type: 'string', format: 'date' } },
+            { name: 'endDate', in: 'query', schema: { type: 'string', format: 'date' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 50, default: 10 } },
+          ],
+          responses: {
+            '200': { description: 'FDA enforcement recalls', content: { 'application/json': { schema: { type: 'object' } } } },
+            '400': { $ref: '#/components/responses/BadRequest' },
+            '429': { $ref: '#/components/responses/RateLimited' },
+            '502': { $ref: '#/components/responses/UpstreamError' },
+          },
+        },
+      },
+      '/v1/federal-register/documents': {
+        get: {
+          operationId: 'searchFederalRegister',
+          summary: 'Search US Federal Register rules, proposed rules, and notices',
+          description: 'Queries federalregister.gov for recent final rules, proposed rules, notices, and presidential documents.',
+          tags: ['Regulatory'],
+          parameters: [
+            { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Keyword search query' },
+            { name: 'type', in: 'query', schema: { type: 'string', enum: ['RULE', 'PRORULE', 'NOTICE', 'PRESDOCU'] } },
+            { name: 'agency', in: 'query', schema: { type: 'string' }, description: 'Comma-separated agency slugs' },
+            { name: 'significant', in: 'query', schema: { type: 'boolean' } },
+            { name: 'startDate', in: 'query', schema: { type: 'string', format: 'date' } },
+            { name: 'endDate', in: 'query', schema: { type: 'string', format: 'date' } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 50, default: 10 } },
+          ],
+          responses: {
+            '200': { description: 'Federal Register documents', content: { 'application/json': { schema: { type: 'object' } } } },
+            '400': { $ref: '#/components/responses/BadRequest' },
             '429': { $ref: '#/components/responses/RateLimited' },
             '502': { $ref: '#/components/responses/UpstreamError' },
           },

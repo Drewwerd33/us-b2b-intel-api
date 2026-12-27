@@ -171,3 +171,39 @@ export interface HandlerResult<T> {
   source: string;
   data: T[];
 }
+
+export type FdaRecallCategory = 'drug' | 'device' | 'food';
+
+export interface FdaRecallRecord {
+  recallNumber: string;
+  eventId: string;
+  category: FdaRecallCategory;
+  classification: string | null;
+  status: string | null;
+  recallingFirm: string;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  productDescription: string;
+  reasonForRecall: string;
+  voluntaryMandated: string | null;
+  distributionPattern: string | null;
+  recallInitiationDate: string | null;
+  reportDate: string | null;
+  codeInfo: string | null;
+}
+
+export interface FederalRegisterDocumentRecord {
+  documentNumber: string;
+  title: string;
+  type: string;
+  publicationDate: string;
+  agencies: string[];
+  abstract: string | null;
+  citation: string | null;
+  docketIds: string[];
+  cfrReferences: string[];
+  significant: boolean | null;
+  htmlUrl: string;
+  pdfUrl: string | null;
+}

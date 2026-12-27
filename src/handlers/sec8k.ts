@@ -144,9 +144,15 @@ export async function handleSec8K(
   env: Env,
 ): Promise<HandlerResult<Sec8KRecord>> {
   const query = (params.q ?? '').trim();
-  const startDate = (params.startDate ?? '').trim();
-  const endDate = (params.endDate ?? '').trim();
   const paddedCik = params.cik ? padCik(params.cik) : '';
+  let startDate = (params.startDate ?? '').trim();
+  let endDate = (params.endDate ?? '').trim();
+  if (!startDate && !endDate && !paddedCik) {
+    const now = new Date();
+    const past = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    startDate = past.toISOString().slice(0, 10);
+    endDate = now.toISOString().slice(0, 10);
+  }
   const itemCodes = (params.items ?? '')
     .split(',')
     .map((c) => c.trim())
@@ -198,6 +204,8 @@ export async function handleSec8K(
     seen.add(record.accessionNumber);
     results.push(record);
   }
+
+  results.sort((a, b) => b.filingDate.localeCompare(a.filingDate));
 
   return {
     source: 'sec-edgar-8k',

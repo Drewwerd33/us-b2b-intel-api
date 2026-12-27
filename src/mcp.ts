@@ -1,4 +1,6 @@
 import { handleAtsJobs, AtsJobsParams } from './handlers/atsJobs';
+import { handleFdaRecalls, FdaRecallsParams } from './handlers/fdaRecalls';
+import { handleFederalRegister, FederalRegisterParams } from './handlers/federalRegister';
 import { handleSec13F, Sec13FParams } from './handlers/sec13f';
 import { handleSec8K, Sec8KParams } from './handlers/sec8k';
 import { handleSecFormD, SecFormDParams } from './handlers/secFormD';
@@ -7,7 +9,7 @@ import { checkX402Payment } from './middleware/x402';
 import { ApiError, Env } from './types';
 
 export const MCP_SERVER_NAME = 'US Corporate & Gov Intel MCP';
-export const MCP_SERVER_VERSION = '1.0.0';
+export const MCP_SERVER_VERSION = '1.1.0';
 export const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
 export const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'];
 
@@ -50,7 +52,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
       type: 'object',
       properties: {
         q: { type: 'string', description: 'Full-text query (e.g. acquisition, CEO, cybersecurity)' },
-        startDate: { type: 'string', description: 'Start date YYYY-MM-DD' },
+        startDate: { type: 'string', description: 'Start date YYYY-MM-DD (default: 30 days ago UTC when cik omitted)' },
         endDate: { type: 'string', description: 'End date YYYY-MM-DD' },
         items: { type: 'string', description: 'Comma-separated 8-K item codes (e.g. 1.01,5.02)' },
         cik: { type: 'string', description: 'Optional SEC CIK filter' },
@@ -118,6 +120,63 @@ export const MCP_TOOLS: McpToolDefinition[] = [
         q: { type: 'string', description: 'Keyword filter across title, department, location, excerpt' },
         remoteOnly: { type: 'boolean', default: false, description: 'Return only remote positions' },
         limit: { type: 'integer', minimum: 1, maximum: 100, default: 20, description: 'Max jobs (1-100)' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'search_fda_recalls',
+    description:
+      'Search live openFDA drug, medical device, and food enforcement recall reports sorted by report date descending.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        category: {
+          type: 'string',
+          enum: ['drug', 'device', 'food'],
+          default: 'drug',
+          description: 'FDA product category (drug, device, or food)',
+        },
+        q: { type: 'string', description: 'Keyword search across reason, product description, and recalling firm' },
+        classification: {
+          type: 'string',
+          enum: ['Class I', 'Class II', 'Class III'],
+          description: 'FDA recall severity classification',
+        },
+        status: {
+          type: 'string',
+          enum: ['Ongoing', 'Completed', 'Terminated'],
+          description: 'Recall status filter',
+        },
+        state: { type: 'string', description: 'Two-letter US state code of recalling firm (e.g. CA, NJ)' },
+        startDate: { type: 'string', description: 'Start report date YYYY-MM-DD' },
+        endDate: { type: 'string', description: 'End report date YYYY-MM-DD' },
+        limit: { type: 'integer', minimum: 1, maximum: 50, default: 10, description: 'Max recalls (1-50)' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'search_federal_register',
+    description:
+      'Search live US Federal Register final rules, proposed rules, agency notices, and presidential documents.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        q: { type: 'string', description: 'Full-text keyword search query' },
+        type: {
+          type: 'string',
+          enum: ['RULE', 'PRORULE', 'NOTICE', 'PRESDOCU'],
+          description: 'Document type: RULE (final), PRORULE (proposed), NOTICE, or PRESDOCU',
+        },
+        agency: {
+          type: 'string',
+          description: 'Agency slug(s), comma-separated (e.g. securities-and-exchange-commission, food-and-drug-administration)',
+        },
+        significant: { type: 'boolean', description: 'Only return economically significant rules' },
+        startDate: { type: 'string', description: 'Publication start date YYYY-MM-DD' },
+        endDate: { type: 'string', description: 'Publication end date YYYY-MM-DD' },
+        limit: { type: 'integer', minimum: 1, maximum: 50, default: 10, description: 'Max documents (1-50)' },
       },
       additionalProperties: false,
     },
@@ -217,6 +276,31 @@ async function dispatchTool(
         limit: asStrOrNum(args.limit),
       };
       return handleAtsJobs(params, env);
+    }
+        case 'search_fda_recalls': {
+      const params: FdaRecallsParams = {
+        category: asStr(args.category),
+        q: asStr(args.q),
+        classification: asStr(args.classification),
+        status: asStr(args.status),
+        state: asStr(args.state),
+        startDate: asStr(args.startDate),
+        endDate: asStr(args.endDate),
+        limit: asStrOrNum(args.limit),
+      };
+      return handleFdaRecalls(params, env);
+    }
+    case 'search_federal_register': {
+      const params: FederalRegisterParams = {
+        q: asStr(args.q),
+        type: asStr(args.type),
+        agency: asStr(args.agency),
+        significant: typeof args.significant === 'boolean' ? args.significant : asStr(args.significant),
+        startDate: asStr(args.startDate),
+        endDate: asStr(args.endDate),
+        limit: asStrOrNum(args.limit),
+      };
+      return handleFederalRegister(params, env);
     }
     default:
       throw new ApiError(`Unknown MCP tool: ${name}`, -32602);

@@ -1,4 +1,6 @@
 import { handleAtsJobs } from './handlers/atsJobs';
+import { handleFdaRecalls } from './handlers/fdaRecalls';
+import { handleFederalRegister } from './handlers/federalRegister';
 import { handleSec13F } from './handlers/sec13f';
 import { handleSec8K } from './handlers/sec8k';
 import { handleSecFormD } from './handlers/secFormD';
@@ -12,7 +14,7 @@ import { MCP_TOOLS, MCP_SERVER_NAME, MCP_SERVER_VERSION, DEFAULT_PROTOCOL_VERSIO
 import { ApiError, ApiErrorResponse, ApiSuccessResponse, Env, HandlerResult } from './types';
 
 const SERVICE_NAME = 'us-b2b-intel-api';
-const SERVICE_VERSION = '1.0.0';
+const SERVICE_VERSION = '1.1.0';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -20,7 +22,7 @@ const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers':
     'Content-Type, Authorization, X-API-Key, X-RapidAPI-Proxy-Secret, X-PAYMENT, MCP-Protocol-Version',
   'Access-Control-Expose-Headers':
-    'X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, X-Payment-Required, X-Payment-Status, MCP-Protocol-Version',
+    'X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, X-Payment-Required, X-Payment-Status, X-Cache, MCP-Protocol-Version',
 };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -149,6 +151,27 @@ async function runDataEndpoint<T>(
     });
   }
 
+  const cacheUrl = new URL(request.url);
+  cacheUrl.searchParams.sort();
+  const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
+  const cache = (caches as unknown as { default?: Cache }).default;
+
+  if (cache && request.method === 'GET' && !x402Active) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        const hitHeaders = new Headers(cached.headers);
+        for (const [k, v] of Object.entries({ ...CORS_HEADERS, ...auth.headers, ...x402.headers })) {
+          hitHeaders.set(k, v);
+        }
+        hitHeaders.set('X-Cache', 'HIT');
+        return new Response(cached.body, { status: cached.status, headers: hitHeaders });
+      }
+    } catch {
+      // Cache API unavailable in some local runtimes; fall through.
+    }
+  }
+
   const startedAt = Date.now();
   try {
     const result = await exec();
@@ -159,7 +182,20 @@ async function runDataEndpoint<T>(
       latencyMs: Date.now() - startedAt,
       data: result.data,
     };
-    return jsonResponse(payload, 200, { ...auth.headers, ...x402.headers });
+    const resp = jsonResponse(payload, 200, {
+      ...auth.headers,
+      ...x402.headers,
+      'Cache-Control': 'public, max-age=300',
+      'X-Cache': 'MISS',
+    });
+    if (cache && request.method === 'GET' && !x402Active) {
+      try {
+        await cache.put(cacheKey, resp.clone());
+      } catch {
+        // Ignore cache write errors.
+      }
+    }
+    return resp;
   } catch (err) {
     if (err instanceof ApiError) {
       return errorJson(err.message, err.status, { ...auth.headers, ...x402.headers });
@@ -219,6 +255,8 @@ async function route(request: Request, env: Env): Promise<Response> {
           'GET /v1/sec/13f?cik=&manager=&minValueUsd=&limit=',
           'GET /v1/usaspending/contracts?q=&agency=&state=&minAmount=&startDate=&endDate=&awardType=&limit=',
           'GET /v1/ats/jobs?provider=&company=&q=&remoteOnly=&limit=',
+          'GET /v1/fda/recalls?category=&q=&classification=&status=&state=&startDate=&endDate=&limit=',
+          'GET /v1/federal-register/documents?q=&type=&agency=&significant=&startDate=&endDate=&limit=',
         ],
         authEnabled: env.AUTH_ENABLED === 'true',
         x402Enabled: env.X402_ENABLED === 'true' && Boolean(env.X402_PAY_TO?.trim()),
@@ -365,6 +403,49 @@ async function route(request: Request, env: Env): Promise<Response> {
                 company: getParam(url, 'company'),
                 q: getParam(url, 'q'),
                 remoteOnly: getParam(url, 'remoteOnly'),
+                limit: getParam(url, 'limit'),
+              },
+              env,
+            ),
+        );
+
+      case '/v1/fda/recalls':
+        return runDataEndpoint(
+          request,
+          env,
+          pathname,
+          'openFDA drug, medical device, and food enforcement recall search',
+          () =>
+            handleFdaRecalls(
+              {
+                category: getParam(url, 'category'),
+                q: getParam(url, 'q'),
+                classification: getParam(url, 'classification'),
+                status: getParam(url, 'status'),
+                state: getParam(url, 'state'),
+                startDate: getParam(url, 'startDate'),
+                endDate: getParam(url, 'endDate'),
+                limit: getParam(url, 'limit'),
+              },
+              env,
+            ),
+        );
+
+      case '/v1/federal-register/documents':
+        return runDataEndpoint(
+          request,
+          env,
+          pathname,
+          'US Federal Register rules, proposed rules, and notices search',
+          () =>
+            handleFederalRegister(
+              {
+                q: getParam(url, 'q'),
+                type: getParam(url, 'type'),
+                agency: getParam(url, 'agency'),
+                significant: getParam(url, 'significant'),
+                startDate: getParam(url, 'startDate'),
+                endDate: getParam(url, 'endDate'),
                 limit: getParam(url, 'limit'),
               },
               env,

@@ -56,3 +56,8 @@ Optional secrets (not stored in this repo): `RAPIDAPI_PROXY_SECRET`, `API_KEYS`,
 ## License
 
 MIT
+
+### v1.1.0 Regulatory Intelligence Endpoints
+- `GET /v1/fda/recalls` (MCP: `search_fda_recalls`): Live openFDA drug, medical device, and food enforcement recall reports.
+- `GET /v1/federal-register/documents` (MCP: `search_federal_register`): Live US Federal Register final rules, proposed rules, agency notices, and executive orders.
+- Edge caching (`Cache-Control: public, max-age=300`, `X-Cache: HIT|MISS`) and 30-day recency default on `/v1/sec/8k`.

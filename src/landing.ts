@@ -24,6 +24,16 @@ const ENDPOINTS: Array<{ path: string; desc: string; example: string }> = [
     desc: 'Live job postings from Greenhouse, Lever and Ashby boards with workplace type and compensation.',
     example: '/v1/ats/jobs?provider=greenhouse&company=stripe&limit=5',
   },
+  {
+    path: '/v1/fda/recalls',
+    desc: 'Live openFDA drug, medical device, and food enforcement recall reports with severity classification and reason.',
+    example: '/v1/fda/recalls?category=drug&classification=Class%20I&limit=5',
+  },
+  {
+    path: '/v1/federal-register/documents',
+    desc: 'Live US Federal Register final rules, proposed rules, agency notices, and executive orders.',
+    example: '/v1/federal-register/documents?type=RULE&limit=5',
+  },
 ];
 
 function esc(s: string): string {
@@ -76,7 +86,7 @@ ${rows}
   </table>
 
   <h2>MCP (AI agents)</h2>
-  <p>Connect any Streamable HTTP MCP client to <code>${esc(baseUrl)}/mcp</code>. Tools: <code>search_sec_form_d</code>, <code>search_sec_8k</code>, <code>get_sec_13f_holdings</code>, <code>search_usaspending_contracts</code>, <code>search_ats_jobs</code>.</p>
+  <p>Connect any Streamable HTTP MCP client to <code>${esc(baseUrl)}/mcp</code>. Tools: <code>search_sec_form_d</code>, <code>search_sec_8k</code>, <code>get_sec_13f_holdings</code>, <code>search_usaspending_contracts</code>, <code>search_ats_jobs</code>, <code>search_fda_recalls</code>, <code>search_federal_register</code>.</p>
   <pre>curl -X POST ${esc(baseUrl)}/mcp \\
   -H 'Content-Type: application/json' \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre>
@@ -84,7 +94,7 @@ ${rows}
   <h2>Example</h2>
   <pre>curl '${esc(baseUrl)}/v1/sec/form-d?state=NY&amp;limit=3'</pre>
 
-  <footer>Data sources: SEC EDGAR, USASpending.gov, and public Greenhouse/Lever/Ashby job boards. Not affiliated with the SEC or any ATS provider.</footer>
+  <footer>Data sources: SEC EDGAR, USASpending.gov, openFDA, Federal Register, and public Greenhouse/Lever/Ashby job boards. Not affiliated with the SEC or any ATS provider.</footer>
 </main>
 </body>
 </html>
