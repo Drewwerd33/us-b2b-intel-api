@@ -246,7 +246,7 @@ async function route(request: Request, env: Env): Promise<Response> {
         service: SERVICE_NAME,
         version: SERVICE_VERSION,
         description:
-          'US B2B & Government Intelligence API (SEC Form D, 8-K, 13F, USASpending, Multi-ATS Jobs) with OpenAPI 3.1 & MCP support.',
+          'US B2B & Government Intelligence API (SEC Form D, 8-K, 13F, Form 4 insider filings, USASpending, openFDA recalls, Federal Register, ClinicalTrials.gov, Multi-ATS Jobs) with OpenAPI 3.1 & MCP support.',
         endpoints: [
           'GET /health',
           'GET /openapi.json',
